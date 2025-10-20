@@ -728,8 +728,7 @@ public final class Helpers {
 
         first = normalize(first);
         second = normalize(second);
-
-        //return first.contains(second) || second.contains(first);
+        
         return first.contains(second);
     }
 
@@ -856,7 +855,8 @@ public final class Helpers {
 
         try {
             context.getApplicationContext().startActivity(intent);
-        } catch (ActivityNotFoundException e) {
+        } catch (ActivityNotFoundException | NullPointerException e) {
+            // NullPointerException: Attempt to get length of null array
             e.printStackTrace();
         }
     }
@@ -1232,30 +1232,36 @@ public final class Helpers {
     }
 
     public static int parseInt(String numString) {
+        return parseInt(numString, -1);
+    }
+
+    public static int parseInt(String numString, int defaultValue) {
         if (!isInteger(numString)) {
-            return -1;
+            return defaultValue;
         }
 
-        try {
-            return Integer.parseInt(numString);
-        } catch (NumberFormatException e) {
-            e.printStackTrace();
-        }
-
-        return -1;
+        return Integer.parseInt(numString);
     }
 
     public static long parseLong(String numString) {
+        return parseLong(numString, -1);
+    }
+
+    public static long parseLong(String numString, long defaultValue) {
         if (!isInteger(numString)) {
-            return -1;
+            return defaultValue;
         }
 
         return Long.parseLong(numString);
     }
 
     public static float parseFloat(String numString) {
+        return parseFloat(numString, -1);
+    }
+
+    public static float parseFloat(String numString, float defaultValue) {
         if (!isNumeric(numString)) {
-            return -1;
+            return defaultValue;
         }
 
         return Float.parseFloat(numString);
@@ -1282,8 +1288,7 @@ public final class Helpers {
             return defaultValue;
         }
 
-        int result = parseInt(arr[index]);
-        return result != -1 ? result : defaultValue;
+        return parseInt(arr[index], defaultValue);
     }
 
     public static long parseLong(String[] arr, int index) {
@@ -1295,8 +1300,7 @@ public final class Helpers {
             return defaultValue;
         }
 
-        long result = parseLong(arr[index]);
-        return result != -1 ? result : defaultValue;
+        return parseLong(arr[index], defaultValue);
     }
 
     @Nullable
@@ -1334,8 +1338,7 @@ public final class Helpers {
             return defaultValue;
         }
 
-        float result = parseFloat(arr[index]);
-        return !floatEquals(result, -1) ? result : defaultValue;
+        return parseFloat(arr[index], defaultValue);
     }
 
     public static List<Integer> parseIntList(String[] arr, int index) {
@@ -1362,7 +1365,7 @@ public final class Helpers {
         List<T> result = new ArrayList<>();
 
         if (data != null) {
-            String[] listArr = split(delim, data);
+            String[] listArr = split(data, delim);
 
             for (String item : listArr) {
                 T parsed = itemParser.parse(item);
@@ -1391,7 +1394,7 @@ public final class Helpers {
 
             for (String item : listArr) {
                 //String[] keyValPair = item.split("\\|");
-                String[] keyValPair = split(PAIR_DELIM, item);
+                String[] keyValPair = split(item, PAIR_DELIM);
 
                 if (keyValPair.length != 2) {
                     continue;
@@ -1422,7 +1425,7 @@ public final class Helpers {
     }
 
     public static String[] splitArray(String arr) {
-        return split(ARRAY_DELIM, arr);
+        return split(arr, ARRAY_DELIM);
     }
 
     public static String mergeArray(Object... items) {
@@ -1448,7 +1451,7 @@ public final class Helpers {
     }
 
     public static String[] splitData(String data) {
-        return split(DATA_DELIM, data);
+        return split(data, DATA_DELIM);
     }
 
     public static String mergeData(Object... items) {
@@ -1457,29 +1460,29 @@ public final class Helpers {
 
     public static String[] splitArrayLegacy(String arr) {
         if (arr != null && (arr.contains(ARRAY_DELIM) || arr.contains(DATA_DELIM))) {
-            return split(ARRAY_DELIM, arr);
+            return split(arr, ARRAY_DELIM);
         }
 
-        return split(LEGACY_ARRAY_DELIM, arr);
+        return split(arr, LEGACY_ARRAY_DELIM);
     }
 
     public static String[] splitDataLegacy(String data) {
         if (data != null && (data.contains(DATA_DELIM) || data.contains(ARRAY_DELIM))) {
-            return split(DATA_DELIM, data);
+            return split(data, DATA_DELIM);
         }
 
-        return split(LEGACY_DATA_DELIM, data);
+        return split(data, LEGACY_DATA_DELIM);
     }
 
     public static String[] splitObj(String obj) {
-        return split(OBJ_DELIM, obj);
+        return split(obj, OBJ_DELIM);
     }
 
     public static String mergeObj(Object... items) {
         return merge(OBJ_DELIM, items);
     }
 
-    public static String[] split(String delim, String data) {
+    public static String[] split(String data, String delim) {
         if (data == null) {
             return null;
         }
@@ -1862,6 +1865,7 @@ public final class Helpers {
         return null;
     }
 
+    @Nullable
     public static <T> T findLast(Collection<T> collection, Filter<T> filter) {
         if (collection == null || filter == null) {
             return null;
@@ -2079,6 +2083,10 @@ public final class Helpers {
         return getRandom().nextInt((max - min) + 1) + min;
     }
 
+    public static int getRandomNumber(int max) {
+        return getRandom().nextInt(max);
+    }
+
     public static <T> T getRandomItem(T[] items) {
         return items[Helpers.getRandomNumber(0, items.length - 1)];
     }
@@ -2107,7 +2115,7 @@ public final class Helpers {
         return arr;
     }
 
-    private static Random getRandom() {
+    public static Random getRandom() {
         if (sRandom == null) {
             sRandom = new Random();
         }
@@ -2323,5 +2331,24 @@ public final class Helpers {
         ActivityManager.RunningAppProcessInfo appProcessInfo = new ActivityManager.RunningAppProcessInfo();
         ActivityManager.getMyMemoryState(appProcessInfo);
         return appProcessInfo.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND;
+    }
+
+    public static List<String> findAll(String data, Pattern pattern) {
+        if (data == null) {
+            return null;
+        }
+
+        List<String> result = null;
+        Matcher matcher = pattern.matcher(data);
+
+        while (matcher.find()) {
+            if (result == null) {
+                result = new ArrayList<>();
+            }
+
+            result.add(matcher.group());
+        }
+
+        return result;
     }
 }

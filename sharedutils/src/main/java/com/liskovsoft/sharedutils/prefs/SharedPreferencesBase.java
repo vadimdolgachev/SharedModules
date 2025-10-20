@@ -9,12 +9,13 @@ import androidx.preference.PreferenceManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
 
 public class SharedPreferencesBase {
     private static final String TAG = SharedPreferencesBase.class.getSimpleName();
     private static final long PREF_MAX_SIZE_MB = 5;
     private final SharedPreferences mPrefs;
-    protected Context mContext;
+    protected WeakReference<Context> mContext = new WeakReference<>(null);
 
     public static void setSharedPrefPrefixName(Context context,
                                                @Nullable String prefixName) {
@@ -54,7 +55,7 @@ public class SharedPreferencesBase {
             limitMaxSize(context, prefName);
         }
 
-        mContext = context;
+        setContext(context);
 
         if (prefName != null) {
             mPrefs = context.getSharedPreferences((getPrefixPrefName(context) != null ? getPrefixPrefName(context) : "") + prefName, Context.MODE_PRIVATE);
@@ -85,13 +86,14 @@ public class SharedPreferencesBase {
         }
     }
 
+    @Nullable
     public Context getContext() {
-        return mContext;
+        return mContext.get();
     }
 
-    public void setContext(Context context) {
+    private void setContext(Context context) {
         if (context != null) {
-            mContext = context.getApplicationContext();
+            mContext = new WeakReference<>(context);
         }
     }
 
