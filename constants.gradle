@@ -1,6 +1,7 @@
 project.ext {
     // ExoPlayer (Android Codec APIs) requires API 16+
     // Leanback requires API 17+
+    // j2v8 6.2.1 requires API 18+
     minSdkVersion = 17
     // Fix AppSettingsActivity crash: "Only fullscreen opaque activities can request orientation".
     // Error happen only on Android 8.0 (api 26) when you set activity orientation in manifest.
@@ -10,11 +11,18 @@ project.ext {
     // NOTE: target sdk >= 30 needed to support manifest queries tag
     // NOTE: api 26 orientation error fix: https://stackoverflow.com/a/52426009/1279056
     // NOTE: set api to 26 to fix text scroll speed and crashes on samsung
-    targetSdkVersion = 26 // set target api = 26 to fix Android 8.0 error: "Only fullscreen opaque activities can request orientation"
+    // NOTE: api 26 triggers PlayProtect warning (dangerous)
+    //targetSdkVersion = 26 // set target api = 26 to fix Android 8.0 error: "Only fullscreen opaque activities can request orientation"
+    // NOTE: targetSdk 26 eleminates those bugs:
+    // - "Code loading..." bug when trying to pair with a phone
+    // - Card's title scrolling speed
+    // - No popup notifications
+    // - Backup/restore can access to the external directory
+    targetSdkVersion = 26
     compileSdkVersion = 33
     buildToolsVersion = '30.0.3'
-    gradleVersion = '6.9.1' // https://developer.android.com/studio/releases/gradle-plugin#updating-gradle
-    androidGradleVersion = '4.0.0+' // last version compatible with IntellJ 2020.3
+    //gradleVersion = '6.9.1' // https://developer.android.com/studio/releases/gradle-plugin#updating-gradle
+    //androidGradleVersion = '4.0.0+' // last version compatible with IntellJ 2020.3
     
     testSupportLibraryVersion = '0.5'
     testXSupportLibraryVersion = '1.1.0'
@@ -111,6 +119,7 @@ project.ext {
     // End My commons-io deps (Android 4.3 fix)
     
     workVersion = '2.9.1' // latest with kotlin 1.6.0 support. https://mvnrepository.com/artifact/androidx.work/work-runtime
+    //workVersion = '2.8.1' // no SQLiteCursor crash on Android 8
     guavaVersion = '31.1-android' // Work library deps
     liveDataVersion = '2.1.0'
     browserXVersion = '1.3.0'
